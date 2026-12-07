@@ -203,6 +203,11 @@ function M:cleanup()
 end
 
 function M:on_current_tab()
+  -- A picker waits up to show_delay for its first results before it creates
+  -- any windows. Skipping it here lets a second toggle open a duplicate.
+  if not self.shown then
+    return not self.closed
+  end
   return self.layout:valid() and self.layout.root:on_current_tab()
 end
 
