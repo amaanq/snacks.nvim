@@ -160,6 +160,25 @@ function M.new(opts)
     if not self.root:on_current_tab() then
       return
     end
+    -- dim_box keeps the split's current size, so a split opened while the
+    -- screen was smaller than its configured size would never grow back.
+    if self.split and not self.opts.fullscreen then
+      local layout = vim.deepcopy(self.opts.layout)
+      local want = setmetatable({ opts = layout }, Snacks.win):dim({
+        width = vim.o.columns,
+        height = vim.o.lines,
+        col = 0,
+        row = 0,
+      })
+      local pos = layout.position
+      if pos == "left" or pos == "right" then
+        if vim.api.nvim_win_get_width(self.root.win) < want.width then
+          vim.api.nvim_win_set_width(self.root.win, want.width)
+        end
+      elseif vim.api.nvim_win_get_height(self.root.win) < want.height then
+        vim.api.nvim_win_set_height(self.root.win, want.height)
+      end
+    end
     self:update()
   end)
   if self.opts.show ~= false then
